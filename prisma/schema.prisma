@@ -1,0 +1,314 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  PHARMACIST
+  STAFF
+  CUSTOMER
+}
+
+enum Classification {
+  OTC
+  WELLNESS
+  COSMETIC
+  DEVICE
+  SCHEDULE_H
+  SCHEDULE_H1
+  SCHEDULE_X
+}
+
+enum EnquiryStatus {
+  OPEN
+  IN_REVIEW
+  AWAITING_CUSTOMER
+  RESOLVED
+  CLOSED
+}
+
+enum PrescriptionStatus {
+  PENDING_REVIEW
+  IN_REVIEW
+  NEEDS_INFO
+  APPROVED_FOR_FULFILMENT_REVIEW
+  REJECTED
+  CANCELLED
+}
+
+enum AuditAction {
+  LOGIN
+  LOGOUT
+  LOGIN_FAILED
+  PRESCRIPTION_SUBMIT
+  PRESCRIPTION_VIEW
+  PRESCRIPTION_REVIEW
+  DOCUMENT_ACCESS
+  PRODUCT_CREATE
+  PRODUCT_UPDATE
+  SETTINGS_UPDATE
+  ENQUIRY_CREATE
+  ENQUIRY_UPDATE
+  CUSTOMER_VIEW
+  H1_RECORD_ACCESS
+  H1_RECORD_CREATE
+  SCHEDULE_X_RECORD_ACCESS
+  USER_UPDATE
+}
+
+model User {
+  id                    String   @id @default(cuid())
+  email                 String   @unique
+  name                  String
+  passwordHash          String
+  role                  Role
+  phone                 String?
+  pharmacistRegNo       String?
+  pharmacistRegCouncil  String?
+  isActive              Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  prescriptionReviews   Prescription[]          @relation("ReviewedBy")
+  auditLogs             AuditLog[]
+  scheduleH1Records     ScheduleH1Record[]
+  scheduleXRecords      ScheduleXRecord[]
+}
+
+model PharmacySettings {
+  id                       String  @id @default("default")
+  legalName                String
+  tradingName              String
+  premisesAddress          String
+  city                     String
+  state                    String
+  pincode                  String
+  phone                    String
+  email                    String
+  workingHours             String
+  drugLicenceNumber        String
+  drugLicenceValidity      String
+  licenceVerified          Boolean @default(false)
+  pharmacistName           String
+  pharmacistRegNo          String
+  pharmacistRegCouncil     String
+  pharmacistVerified       Boolean @default(false)
+  gstin                    String  @default("")
+  onlineDispensingEnabled  Boolean @default(false)
+  enquiryFirstMode         Boolean @default(true)
+  announcementText         String
+  supportPhone             String
+  supportEmail             String
+  grievanceOfficer         String
+  grievanceEmail           String
+  privacyContact           String
+  demoMode                 Boolean @default(true)
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String
+  image       String
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  products    Product[]
+}
+
+model Brand {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  isDemo      Boolean   @default(true)
+  products    Product[]
+}
+
+model Product {
+  id                         String          @id @default(cuid())
+  slug                       String          @unique
+  sku                        String          @unique
+  name                       String
+  genericName                String          @default("")
+  manufacturer               String
+  packSize                   String
+  description                String
+  usageNote                  String          @default("")
+  warning                    String          @default("")
+  image                      String
+  gallery                    String          @default("[]")
+  categoryId                 String
+  category                   Category        @relation(fields: [categoryId], references: [id])
+  brandId                    String
+  brand                      Brand           @relation(fields: [brandId], references: [id])
+  classification             Classification
+  requiresPrescription       Boolean         @default(false)
+  scheduleH1RecordRequired   Boolean         @default(false)
+  scheduleXControls          Boolean         @default(false)
+  checkoutAllowed            Boolean         @default(false)
+  isDemonstration            Boolean         @default(true)
+  isNew                      Boolean         @default(false)
+  isFeatured                 Boolean         @default(false)
+  priceInPaise               Int?
+  mrpInPaise                 Int?
+  inventoryStatus            String          @default("ENQUIRY")
+  createdAt                  DateTime        @default(now())
+  updatedAt                  DateTime        @updatedAt
+  enquiryItems               EnquiryItem[]
+  prescriptionItems          PrescriptionItem[]
+
+  @@index([sku])
+  @@index([name])
+  @@index([classification])
+}
+
+model Enquiry {
+  id            String         @id @default(cuid())
+  reference     String         @unique
+  customerName  String
+  phone         String
+  email         String
+  city          String
+  notes         String         @default("")
+  consentAt     DateTime
+  status        EnquiryStatus  @default(OPEN)
+  staffNotes    String         @default("")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  items         EnquiryItem[]
+}
+
+model EnquiryItem {
+  id        String  @id @default(cuid())
+  enquiryId String
+  enquiry   Enquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int     @default(1)
+}
+
+model Prescription {
+  id                 String              @id @default(cuid())
+  reference          String              @unique
+  customerName       String
+  phone              String
+  email              String
+  city               String
+  notes              String              @default("")
+  enquiryReference   String              @default("")
+  consentPrivacy     Boolean
+  consentReviewOnly  Boolean
+  consentDataUse     Boolean
+  status             PrescriptionStatus  @default(PENDING_REVIEW)
+  pharmacistNote     String              @default("")
+  reviewedById       String?
+  reviewedBy         User?               @relation("ReviewedBy", fields: [reviewedById], references: [id])
+  reviewedAt         DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  documents          PrescriptionDocument[]
+  items              PrescriptionItem[]
+  reviewEvents       PrescriptionReviewEvent[]
+  scheduleH1Records  ScheduleH1Record[]
+  scheduleXRecords   ScheduleXRecord[]
+}
+
+model PrescriptionDocument {
+  id             String       @id @default(cuid())
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  storedName     String
+  mimeType       String
+  sizeBytes      Int
+  originalName   String
+  createdAt      DateTime     @default(now())
+}
+
+model PrescriptionItem {
+  id             String       @id @default(cuid())
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product?     @relation(fields: [productId], references: [id])
+  requestedName  String       @default("")
+  quantity       Int          @default(1)
+}
+
+model PrescriptionReviewEvent {
+  id             String       @id @default(cuid())
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  actorId        String
+  actorRole      Role
+  fromStatus     String
+  toStatus       String
+  note           String       @default("")
+  createdAt      DateTime     @default(now())
+}
+
+model ScheduleH1Record {
+  id               String       @id @default(cuid())
+  prescriptionId   String
+  prescription     Prescription @relation(fields: [prescriptionId], references: [id])
+  pharmacistId     String
+  pharmacist       User         @relation(fields: [pharmacistId], references: [id])
+  patientName      String
+  patientAddress   String
+  prescriberName   String
+  prescriberRegNo  String
+  medicineName     String
+  quantity         String
+  suppliedAt       DateTime?
+  retainedUntil    DateTime
+  createdAt        DateTime     @default(now())
+}
+
+model ScheduleXRecord {
+  id                          String       @id @default(cuid())
+  prescriptionId              String
+  prescription                Prescription @relation(fields: [prescriptionId], references: [id])
+  pharmacistId                String
+  pharmacist                  User         @relation(fields: [pharmacistId], references: [id])
+  duplicatePrescriptionKept   Boolean
+  patientName                 String
+  prescriberName              String
+  medicineName                String
+  retainedUntil               DateTime
+  createdAt                   DateTime     @default(now())
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  actorId    String?
+  actor      User?       @relation(fields: [actorId], references: [id])
+  actorEmail String      @default("")
+  action     AuditAction
+  entity     String
+  entityId   String      @default("")
+  detail     String      @default("")
+  ip         String      @default("")
+  createdAt  DateTime    @default(now())
+
+  @@index([action])
+  @@index([createdAt])
+}
+
+model SitePage {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  body      String
+  updatedAt DateTime @updatedAt
+}
+
+model EnquiryBasket {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  payload   String
+  updatedAt DateTime @updatedAt
+}
