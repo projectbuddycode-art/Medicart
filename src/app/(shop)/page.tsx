@@ -1,45 +1,48 @@
 import { Suspense } from "react";
-import {
-  CategoryGrid,
-  FeaturedProducts,
-  Hero,
-  PrescriptionBand,
-  SearchPanel,
-  Services,
-  Trust,
-} from "@/components/storefront/home-sections";
-import { getBrands, getCategories } from "@/lib/data";
+import { cacheLife } from "next/cache";
+import { ChapterRail } from "@/components/experience/chapter-rail";
+import { Collection, CollectionFallback } from "@/components/experience/collection";
+import { Experience, ExperienceFallback } from "@/components/experience/experience";
+import { HeroFilm } from "@/components/experience/hero-film";
+import { People, PeopleFallback } from "@/components/experience/people";
+import { Philosophy } from "@/components/experience/philosophy";
+import { Visit, VisitFallback } from "@/components/experience/visit";
 
-async function DiscoveryPanel() {
-  const [categories, brands] = await Promise.all([getCategories(), getBrands()]);
-  return (
-    <SearchPanel
-      categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
-      brands={brands.map((b) => ({ slug: b.slug, name: b.name }))}
-    />
-  );
-}
+export const metadata = {
+  title: { absolute: "Medicart — The art of better care" },
+  description:
+    "Step inside Medicart: a considered pharmacy for everyday wellbeing, with prescriptions reviewed by a registered pharmacist.",
+};
 
-export default function HomePage() {
+/**
+ * The home page is one continuous walk through the pharmacy:
+ *   01 Enter / 02 Inside   HeroFilm (scroll-driven film)
+ *   Philosophy             editorial, slides over the film
+ *   03 Explore             Collection (walk along the shelving wall)
+ *   04 The pharmacist      People (the handover, scrubbed)
+ *   05 The experience      Experience (search, pathways, products)
+ *   Visit                  closing chapter
+ */
+export default async function HomePage() {
+  "use cache";
+  cacheLife("hours");
   return (
     <>
-      <Hero />
-      <Suspense
-        fallback={
-          <div className="container-wide -mt-5 h-16 rounded-2xl bg-white shadow-sm" />
-        }
-      >
-        <DiscoveryPanel />
+      <HeroFilm />
+      <Philosophy />
+      <Suspense fallback={<CollectionFallback />}>
+        <Collection />
       </Suspense>
-      <Suspense fallback={<div className="container-wide h-64" />}>
-        <CategoryGrid />
+      <Suspense fallback={<PeopleFallback />}>
+        <People />
       </Suspense>
-      <Suspense fallback={<div className="h-96 bg-white" />}>
-        <FeaturedProducts />
+      <Suspense fallback={<ExperienceFallback />}>
+        <Experience />
       </Suspense>
-      <Services />
-      <Trust />
-      <PrescriptionBand />
+      <Suspense fallback={<VisitFallback />}>
+        <Visit />
+      </Suspense>
+      <ChapterRail />
     </>
   );
 }

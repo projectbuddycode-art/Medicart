@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { writeAudit } from "@/lib/audit";
 import {
   MAX_PRESCRIPTION_BYTES,
+  matchesPrescriptionSignature,
   prescriptionSchema,
   validatePrescriptionFile,
 } from "@/lib/validations";
@@ -59,6 +60,9 @@ export async function submitPrescriptionAction(
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
+  if (!matchesPrescriptionSignature(buffer, file.type, file.name)) {
+    return { error: "This file does not open as a PDF, JPG or PNG. Please export or photograph it again." };
+  }
   await mkdir(UPLOAD_DIR, { recursive: true });
   const storedName = `${randomUUID()}.${extensionFor(file)}`;
   await writeFile(path.join(UPLOAD_DIR, storedName), buffer);

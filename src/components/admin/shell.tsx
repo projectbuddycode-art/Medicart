@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { logoutAction } from "@/actions/auth";
+import { AdminMobileMenu } from "@/components/admin/mobile-menu";
 import { Logo } from "@/components/logo";
 import type { Role } from "@/lib/permissions";
 import { roleLabel } from "@/lib/permissions";
@@ -33,7 +34,7 @@ export function AdminShell({
             Administration
           </p>
         </div>
-        <nav className="flex-1 space-y-1 px-3">
+        <nav aria-label="Administration" className="flex-1 space-y-1 px-3">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -55,11 +56,22 @@ export function AdminShell({
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-ink/8 bg-white px-4 py-3 md:px-8">
+        {/* Phones and small tablets: the same links, in a native disclosure. */}
+        <AdminMobileMenu links={links}>
+          <form action={logoutAction} className="border-t border-ivory/14 px-4 py-3 text-sm">
+            <span className="text-ivory/70">
+              {user.name}, {roleLabel(user.role)}
+            </span>
+            <button className="ml-4 py-1 text-brass" type="submit">
+              Sign out
+            </button>
+          </form>
+        </AdminMobileMenu>
+        <header className="flex items-center justify-between gap-4 border-b border-ink/8 bg-white px-4 py-3 md:px-8">
           <Link href="/" className="text-sm text-teal">
             View storefront
           </Link>
-          <span className="text-sm text-mute">{user.email}</span>
+          <span className="truncate text-sm text-mute">{user.email}</span>
         </header>
         <div className="flex-1 px-4 py-8 md:px-8">{children}</div>
       </div>

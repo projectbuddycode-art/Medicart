@@ -1,31 +1,71 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   MEDICART design system
+   Deep forest, emerald, warm ivory and champagne brass.
+   Cormorant Garamond for editorial display, Manrope for everything else.
+   ========================================================================== */
+
 :root {
-  --forest: #033d35;
-  --emerald: #064e43;
-  --teal: #087f70;
-  --ivory: #fafaf6;
-  --gold: #c7a96b;
-  --ink: #172b28;
-  --mute: #71817d;
-  --line: rgba(23, 43, 40, 0.08);
-  --shadow: 0 18px 50px -28px rgba(3, 61, 53, 0.35);
+  --forest: #073d35;
+  --emerald: #07594c;
+  --deep: #032f29;
+  --ivory: #f7f4ec;
+  --ivory-2: #efeade;
+  --brass: #c5a875;
+  /* Brass darkened until it passes AA for small text on ivory and white. */
+  --brass-ink: #7a6032;
+  --charcoal: #202724;
+  --ink: var(--charcoal);
+  --mute: #5c6965;
+  --rx: #7a1f1f;
+  --line: rgba(32, 39, 36, 0.13);
+  --line-light: rgba(247, 244, 236, 0.16);
+
+  /* Legacy aliases kept so the admin area and older markup stay on-brand. */
+  --teal: var(--emerald);
+  --gold: var(--brass);
+
+  --gutter: clamp(1.25rem, 4.4vw, 4.5rem);
+  --header-h: 4.25rem;
+
+  /* One motion vocabulary for the whole site: slow, precise, no overshoot. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 0.35s;
+  --dur: 0.9s;
+  --dur-slow: 1.4s;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 5rem;
+  }
 }
 
 @theme inline {
   --color-forest: var(--forest);
   --color-emerald: var(--emerald);
-  --color-teal: var(--teal);
+  --color-deep: var(--deep);
   --color-ivory: var(--ivory);
+  --color-ivory-2: var(--ivory-2);
+  --color-brass: var(--brass);
+  --color-brass-ink: var(--brass-ink);
   --color-gold: var(--gold);
+  --color-teal: var(--teal);
   --color-ink: var(--ink);
   --color-mute: var(--mute);
+  --color-rx: var(--rx);
   --font-sans: var(--font-manrope);
   --font-serif: var(--font-cormorant);
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
+  /* Architecture, not app UI: corners stay close to square. */
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 * {
@@ -33,7 +73,8 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  background: var(--ivory);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -42,88 +83,289 @@ body {
   color: var(--ink);
   font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
+  font-feature-settings: "kern", "liga";
 }
 
 h1,
 h2,
 h3,
 .font-serif {
-  font-family: var(--font-cormorant), Georgia, "Times New Roman", serif;
-  letter-spacing: -0.02em;
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -0.012em;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--gold) 45%, white);
-  color: var(--forest);
+  background: color-mix(in srgb, var(--brass) 55%, white);
+  color: var(--deep);
 }
 
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 2px;
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 3px;
+}
+
+/* On the dark rooms of the site the focus ring turns to brass. */
+:is(.hero, .collection, .menu-panel, .people-close, .bg-deep, .bg-forest, .bg-emerald, .site-header[data-tone="dark"])
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: var(--brass);
+}
+
+.on-light a:focus-visible,
+.on-light button:focus-visible,
+.on-light input:focus-visible,
+.on-light select:focus-visible,
+.on-light textarea:focus-visible {
+  outline-color: var(--emerald);
+}
+
+/* --------------------------------------------------------------------------
+   Layout
+   -------------------------------------------------------------------------- */
+
+.container-wide {
+  width: min(96rem, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
 }
 
 .container-page {
-  width: min(1080px, calc(100% - 1.5rem));
+  width: min(72rem, calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
 }
 
-.container-wide {
-  width: min(1120px, calc(100% - 1.5rem));
-  margin-inline: auto;
+.section-pad {
+  padding-block: clamp(4.5rem, 9.5vw, 9.5rem);
 }
 
-@media (min-width: 768px) {
-  .container-page,
-  .container-wide {
-    width: min(1120px, calc(100% - 2.5rem));
+/* --------------------------------------------------------------------------
+   Typography
+   -------------------------------------------------------------------------- */
+
+.eyebrow {
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.display-xl {
+  font-size: clamp(3.1rem, 8.6vw, 9rem);
+  line-height: 0.94;
+  letter-spacing: -0.022em;
+  font-weight: 400;
+}
+
+.display-lg {
+  font-size: clamp(2.6rem, 6.1vw, 6.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+.display-md {
+  font-size: clamp(2.15rem, 4.1vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.016em;
+  font-weight: 400;
+}
+
+.display-sm {
+  font-size: clamp(1.55rem, 2.3vw, 2.25rem);
+  line-height: 1.14;
+  font-weight: 500;
+}
+
+.lead,
+dd,
+figcaption,
+p {
+  text-wrap: pretty;
+}
+
+.lead {
+  font-size: clamp(1rem, 1.15vw, 1.1875rem);
+  line-height: 1.7;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Masked line: the child slides up from behind its own baseline. */
+.line {
+  display: block;
+  overflow: hidden;
+  /* Room for descenders so the mask never clips a "g" or "y". */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.line > span {
+  display: block;
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   Links and buttons
+   -------------------------------------------------------------------------- */
+
+.link-line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.3rem;
+}
+
+.link-line::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.link-line:hover::after,
+.link-line:focus-visible::after {
+  animation: line-redraw var(--dur) var(--ease-out);
+}
+
+@keyframes line-redraw {
+  0% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+  45% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+  46% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: left;
   }
 }
 
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btn .btn-arrow {
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.btn:hover .btn-arrow,
+.btn:focus-visible .btn-arrow {
+  transform: translateX(0.3rem);
+}
+
+.btn-brass {
+  background: var(--brass);
+  color: var(--deep);
+}
+
+.btn-brass:hover {
+  background: #d4ba8b;
+}
+
+.btn-emerald {
+  background: var(--emerald);
+  color: var(--ivory);
+}
+
+.btn-emerald:hover {
+  background: var(--forest);
+}
+
+.btn-outline {
+  border: 1px solid color-mix(in srgb, var(--emerald) 35%, transparent);
+  color: var(--emerald);
+}
+
+.btn-outline:hover {
+  border-color: var(--emerald);
+  background: color-mix(in srgb, var(--emerald) 6%, transparent);
+}
+
+.btn-outline-light {
+  border: 1px solid rgba(247, 244, 236, 0.38);
+  color: var(--ivory);
+}
+
+.btn-outline-light:hover {
+  border-color: var(--brass);
+  color: var(--brass);
+}
+
+.btn-danger {
+  background: var(--rx);
+  color: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   Surfaces, rules and small shared pieces
+   -------------------------------------------------------------------------- */
+
 .hairline {
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--gold) 70%, transparent),
-    transparent
-  );
+  background: var(--line);
 }
 
 .gold-rule {
-  width: 48px;
+  width: 3rem;
   height: 1px;
-  background: var(--gold);
+  background: var(--brass);
 }
 
 .surface-card {
   background: #fff;
   border: 1px solid var(--line);
-  box-shadow: var(--shadow);
 }
 
-.reveal {
-  animation: reveal 0.7s ease;
-}
-
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* The store's signature shape: a tall opening with a semicircular head. */
+.arch {
+  border-radius: 999rem 999rem 0 0;
+  overflow: hidden;
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #eeebe3 25%, #f7f5ef 37%, #eeebe3 63%);
+  background: linear-gradient(90deg, #ece7da 25%, #f4f0e6 37%, #ece7da 63%);
   background-size: 400% 100%;
-  animation: shimmer 1.4s ease infinite;
+  animation: shimmer 1.6s ease infinite;
 }
 
 @keyframes shimmer {
@@ -144,14 +386,1608 @@ textarea:focus-visible {
   display: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+.img-zoom {
+  overflow: hidden;
+}
+
+.img-zoom img {
+  transition: transform 1.6s var(--ease-out);
+  will-change: transform;
+}
+
+.group:hover .img-zoom img,
+.group:focus-within .img-zoom img {
+  transform: scale(1.045);
+}
+
+/* --------------------------------------------------------------------------
+   Scroll reveals
+   Content is only hidden once the inline boot script has confirmed that
+   JavaScript is running (html.js). Without it, everything is simply visible.
+   -------------------------------------------------------------------------- */
+
+html.js [data-reveal="up"] {
+  opacity: 0;
+  transform: translate3d(0, 1.75rem, 0);
+  transition:
+    opacity var(--dur) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+html.js [data-reveal="fade"] {
+  opacity: 0;
+  transition: opacity var(--dur-slow) ease;
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+html.js [data-reveal="lines"] .line > span {
+  transform: translate3d(0, 112%, 0);
+  transition: transform var(--dur-slow) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+
+/* The wipe is on the child, never on the observed element itself: a box that
+   is clipped away completely has no visible area, so an IntersectionObserver
+   would never report it and the picture would stay hidden for good. */
+[data-reveal="clip"] {
+  /* A toned mount, so the space never reads as empty while a photo loads. */
+  background: var(--ivory-2);
+}
+
+html.js [data-reveal="clip"] > * {
+  clip-path: inset(0 0 40% 0);
+  opacity: 0;
+  transform: scale(1.07);
+  transition:
+    clip-path 1.1s var(--ease-out),
+    opacity 0.5s ease,
+    transform 1.8s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+html.js [data-reveal="rule"] {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-slow) var(--ease-in-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+html.js [data-reveal].is-in,
+html.js .is-in [data-reveal="inherit"] {
+  opacity: 1;
+  transform: none;
+}
+
+html.js [data-reveal="lines"].is-in .line > span {
+  transform: none;
+}
+
+html.js [data-reveal="clip"].is-in > * {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: none;
+}
+
+/* Hover zoom must win over the resting state of the reveal. */
+html.js .group:hover .img-zoom[data-reveal="clip"].is-in > img {
+  transform: scale(1.045);
+}
+
+/* --------------------------------------------------------------------------
+   Site header
+   -------------------------------------------------------------------------- */
+
+.site-header {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 60;
+  color: var(--ink);
+  transition:
+    transform 0.7s var(--ease-out),
+    opacity 0.9s ease;
+}
+
+/* Holds the page below the fixed bar. The film pulls itself back over this
+   gap (see .hero) so the home page stays full-bleed without reading the path. */
+.header-spacer {
+  height: calc(var(--header-h) + 2.75rem);
+  flex: none;
+}
+
+.site-header[data-hidden="true"] {
+  transform: translate3d(0, -101%, 0);
+}
+
+.site-header .header-bar {
+  background: color-mix(in srgb, var(--ivory) 94%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px) saturate(1.1);
+  transition:
+    background-color 0.6s ease,
+    border-color 0.6s ease,
+    color 0.6s ease;
+}
+
+/* Over the film the bar is glassless: type sits directly on the picture. */
+.site-header[data-tone="dark"] {
+  color: var(--ivory);
+}
+
+.site-header[data-tone="dark"] .header-bar {
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+}
+
+.site-header[data-tone="dark"] .header-notice {
+  background: rgba(3, 47, 41, 0.72);
+}
+
+.header-notice {
+  background: var(--deep);
+  color: rgba(247, 244, 236, 0.82);
+}
+
+.nav-link {
+  position: relative;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding-block: 0.4rem;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--brass);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after,
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Full-screen menu (phones and tablets). */
+.menu-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--deep);
+  color: var(--ivory);
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 0.9s var(--ease-in-out),
+    visibility 0s linear 0.9s;
+}
+
+.menu-panel[data-open="true"] {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path 0.9s var(--ease-in-out),
+    visibility 0s;
+}
+
+.menu-panel .menu-item {
+  opacity: 0;
+  transform: translate3d(0, 1.5rem, 0);
+  transition:
+    opacity 0.5s ease,
+    transform 0.9s var(--ease-out);
+}
+
+.menu-panel[data-open="true"] .menu-item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.28s + var(--i, 0) * 60ms);
+}
+
+/* Search sheet. */
+.search-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  visibility: hidden;
+  transition: visibility 0s linear 0.7s;
+}
+
+.search-sheet[data-open="true"] {
+  visibility: visible;
+  transition: visibility 0s;
+}
+
+.search-sheet .search-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 47, 41, 0.55);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.search-sheet[data-open="true"] .search-scrim {
+  opacity: 1;
+}
+
+.search-sheet .search-body {
+  position: relative;
+  background: var(--ivory);
+  max-height: 100dvh;
+  overflow-y: auto;
+  transform: translate3d(0, -100%, 0);
+  transition: transform 0.8s var(--ease-in-out);
+}
+
+.search-sheet[data-open="true"] .search-body {
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   Hero: the arched doorway and the film behind it
+   -------------------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  /* 100vh of picture, the scrub distance, then 100vh during which the next
+     section slides over the still-pinned film. max() keeps a height in
+     engines that treat svh as 0 before layout. */
+  height: calc(2 * max(100vh, 100svh) + var(--hero-scrub, 240vh));
+  /* Cover the layout spacer so the doorway is full-bleed under the header. */
+  margin-top: calc(-1 * (var(--header-h) + 2.75rem));
+  background: var(--deep);
+  color: var(--ivory);
+}
+
+.hero[data-static="true"] {
+  --hero-scrub: 0vh;
+  height: 200svh;
+}
+
+.hero-sticky {
+  position: sticky;
+  top: 0;
+  height: max(100vh, 100svh);
+  overflow: hidden;
+  background: var(--deep);
+}
+
+.hero-door {
+  position: absolute;
+  inset: 0;
+  /* Wide screens: the doorway rests fully open. --open is driven by the
+     entrance sequence; --shut adds an extra inset on phones before entry. */
+  --dt: 13svh;
+  --ds: 35vw;
+  --db: 13svh;
+  --dr: 15vw;
+  --xt: 0px;
+  --xs: 0px;
+  --xb: 0px;
+  --open: 1;
+  --shut: 0;
+  clip-path: inset(
+    calc(var(--dt) * (1 - var(--open)) + var(--xt) * var(--shut))
+      calc(var(--ds) * (1 - var(--open)) + var(--xs) * var(--shut))
+      calc(var(--db) * (1 - var(--open)) + var(--xb) * var(--shut))
+      calc(var(--ds) * (1 - var(--open)) + var(--xs) * var(--shut)) round
+      calc(var(--dr) * (1 - var(--open))) calc(var(--dr) * (1 - var(--open))) 0 0
+  );
+  will-change: clip-path;
+}
+
+.hero-media {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.hero-media img,
+.hero-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, 74%) 50%;
+}
+
+.hero-media video {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.hero-media video[data-ready="true"] {
+  opacity: 1;
+}
+
+/* Legibility grade: darkens the marble wall behind the copy and the base of
+   the frame, and leaves the lit shelving alone. */
+.hero-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(3, 47, 41, 0.78) 0%, rgba(3, 47, 41, 0.34) 36%, rgba(3, 47, 41, 0) 62%),
+    linear-gradient(0deg, rgba(3, 47, 41, 0.7) 0%, rgba(3, 47, 41, 0) 34%),
+    linear-gradient(180deg, rgba(3, 47, 41, 0.5) 0%, rgba(3, 47, 41, 0) 22%);
+  transition: opacity 1.2s ease;
+}
+
+.hero-dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--deep);
+  opacity: 0;
+}
+
+/* Frame that matches the film's own 16:9 cover geometry, so a real link can
+   sit exactly on top of the button shape burnt into the title card. */
+.hero-title-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, 177.78svh);
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.hero[data-phase="title"] .hero-title-stage {
+  visibility: visible;
+}
+
+.hero-title-stage a {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 999px;
+}
+
+.hero-copy {
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  top: 50%;
+  width: min(40rem, 44vw);
+  min-width: 12rem;
+  transform: translate3d(0, -40%, 0);
+}
+
+.hero-scene {
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(3rem, 9svh, 6rem);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero-cue {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: clamp(1.25rem, 3.5svh, 2.5rem);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: rgba(247, 244, 236, 0.78);
+}
+
+.hero-cue i {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 3rem;
+  background: rgba(247, 244, 236, 0.24);
+  overflow: hidden;
+}
+
+.hero-cue i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--brass);
+  transform: translateY(-100%);
+  animation: cue 2.8s var(--ease-in-out) infinite;
+}
+
+@keyframes cue {
+  0% {
+    transform: translateY(-100%);
   }
+  55%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* The loader that stands in front of the closed doorway. */
+.hero-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(1.5rem, 4.5svh, 3rem) var(--gutter);
+  pointer-events: none;
+  color: var(--brass);
+  transition: opacity 0.8s ease;
+}
+
+.hero-intro .intro-line {
+  position: relative;
+  width: min(11rem, 40vw);
+  height: 1px;
+  background: rgba(197, 168, 117, 0.25);
+  overflow: hidden;
+}
+
+.hero-intro .intro-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--brass);
+  transform: translateX(-100%);
+  animation: intro-line 1.8s var(--ease-in-out) infinite;
+}
+
+@keyframes intro-line {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ----- Entrance states -----
+   html[data-intro] is set before first paint by the boot script, only when
+   the home page is the landing page and motion is welcome. "active" means the
+   script has run but React has not yet taken over; "playing" is the sequence;
+   "done" (or no attribute at all) is the resting, fully usable page. */
+
+html[data-intro]:not([data-intro="done"]) .hero-door {
+  --open: 0;
+}
+
+html[data-intro]:not([data-intro="done"]) .hero-intro {
+  display: flex;
+}
+
+html[data-intro]:not([data-intro="done"]) .hero-grade,
+html[data-intro]:not([data-intro="done"]) .hero-cue,
+html[data-intro]:not([data-intro="done"]) .hero-copy .hero-fade {
+  opacity: 0;
+}
+
+html[data-intro]:not([data-intro="done"]) .hero-copy .line > span {
+  transform: translate3d(0, 112%, 0);
+}
+
+html[data-intro]:not([data-intro="done"]) .site-header {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-intro]:not([data-intro="done"]) .chapter-rail {
+  opacity: 0;
+}
+
+.hero-copy .line > span {
+  transition: transform 1.5s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 120ms);
+}
+
+.hero-copy .hero-fade {
+  transition:
+    opacity 1.2s ease,
+    transform 1.4s var(--ease-out);
+  transition-delay: calc(0.25s + var(--i, 0) * 120ms);
+}
+
+.hero-cue {
+  transition: opacity 1.2s ease 0.9s;
+}
+
+/* If scripts never take over, open the doorway anyway. */
+html[data-intro="active"] .hero-door {
+  animation: failsafe-door 1.4s var(--ease-in-out) 6s forwards;
+}
+
+html[data-intro="active"] .site-header,
+html[data-intro="active"] .hero-grade,
+html[data-intro="active"] .hero-copy .hero-fade {
+  animation: failsafe-show 1s ease 6.6s forwards;
+}
+
+html[data-intro="active"] .hero-copy .line > span {
+  animation: failsafe-rise 1.4s var(--ease-out) 6.6s forwards;
+}
+
+html[data-intro="active"] .hero-intro {
+  animation: failsafe-hide 0.6s ease 6s forwards;
+}
+
+@keyframes failsafe-door {
+  to {
+    clip-path: inset(0 0 0 0 round 0 0 0 0);
+  }
+}
+
+@keyframes failsafe-show {
+  to {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@keyframes failsafe-rise {
+  to {
+    transform: none;
+  }
+}
+
+@keyframes failsafe-hide {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ----- Phones and portrait tablets: a separate composition -----
+   The film sits in an arched window above the copy. Scrolling opens the
+   window to the full screen and drives the same walk inside. */
+
+@media (orientation: portrait), (max-width: 767px) {
+  .hero {
+    --hero-scrub: 190svh;
+  }
+
+  .hero-door {
+    --dt: calc(var(--header-h) + 3.1rem);
+    --ds: var(--gutter);
+    --db: max(44svh, 18rem);
+    --dr: 50vw;
+    --xt: 5svh;
+    --xs: 16vw;
+    --xb: 5svh;
+    --open: 0;
+  }
+
+  html[data-intro]:not([data-intro="done"]) .hero-door {
+    --shut: 1;
+  }
+
+  html[data-intro="active"] .hero-door {
+    animation: none;
+  }
+
+  .hero-media img,
+  .hero-media video {
+    object-position: 50% 50%;
+  }
+
+  .hero-grade {
+    background:
+      linear-gradient(0deg, rgba(3, 47, 41, 0.82) 0%, rgba(3, 47, 41, 0) 46%),
+      linear-gradient(180deg, rgba(3, 47, 41, 0.55) 0%, rgba(3, 47, 41, 0) 26%);
+    opacity: var(--grade, 0);
+    transition: none;
+  }
+
+  .hero-copy {
+    top: auto;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 0;
+    width: auto;
+    height: max(44svh, 18rem);
+    padding-block: 1.75rem 1.5rem;
+    transform: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hero-cue {
+    display: none;
+  }
+
+  .hero-scene {
+    flex-direction: column;
+    align-items: flex-start;
+    bottom: clamp(2rem, 7svh, 4rem);
+  }
+}
+
+@media (orientation: portrait) and (max-height: 640px), (max-width: 767px) and (max-height: 640px) {
+  .hero-copy .hero-lede {
+    display: none;
+  }
+}
+
+/* Landscape phones keep the wide film, with copy held below the header. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .hero-copy {
+    top: auto;
+    bottom: 1.15rem;
+    width: min(28rem, 48vw);
+    transform: none;
+  }
+
+  .hero-copy .display-xl {
+    margin-top: 0.55rem;
+    font-size: clamp(2rem, 11vh, 2.85rem);
+  }
+
+  .hero-copy .hero-lede {
+    display: none;
+  }
+
+  .hero-copy .hero-fade.mt-6 {
+    margin-top: 0.9rem;
+  }
+
+  .hero-cue {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Chapter rail (home page, wide screens)
+   -------------------------------------------------------------------------- */
+
+.chapter-rail {
+  position: fixed;
+  z-index: 40;
+  right: clamp(1rem, 1.6vw, 2rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: none;
+  flex-direction: column;
+  gap: 0.9rem;
+  color: #fff;
+  mix-blend-mode: difference;
+  transition: opacity 0.9s ease;
+}
+
+@media (min-width: 1280px) and (orientation: landscape) {
+  .chapter-rail {
+    display: flex;
+  }
+}
+
+.chapter-rail a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.45;
+  transition: opacity 0.6s ease;
+}
+
+.chapter-rail a span {
+  opacity: 0;
+  transform: translateX(0.5rem);
+  transition:
+    opacity 0.6s ease,
+    transform 0.8s var(--ease-out);
+}
+
+.chapter-rail a i {
+  display: block;
+  width: 1.1rem;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.8s var(--ease-out);
+}
+
+.chapter-rail a:hover,
+.chapter-rail a:focus-visible,
+.chapter-rail a[aria-current="true"] {
+  opacity: 1;
+}
+
+.chapter-rail a:hover span,
+.chapter-rail a:focus-visible span {
+  opacity: 1;
+  transform: none;
+}
+
+.chapter-rail a[aria-current="true"] i {
+  width: 2.4rem;
+}
+
+/* --------------------------------------------------------------------------
+   Sections that slide over the pinned film
+   -------------------------------------------------------------------------- */
+
+.over-film {
+  position: relative;
+  z-index: 2;
+  margin-top: -100svh;
+}
+
+/* --------------------------------------------------------------------------
+   Depth photograph (WebGL canvas layered over a normal image)
+   -------------------------------------------------------------------------- */
+
+.depth-photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--deep);
+}
+
+.depth-photo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The WebGL plane is drawn 9% oversize; match it so the cross-fade is still. */
+.depth-photo[data-depth] > img {
+  transform: scale(1.09);
+}
+
+.depth-photo > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.depth-photo[data-gl="on"] > canvas {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Collection: a walk along the shelving wall
+   -------------------------------------------------------------------------- */
+
+.collection {
+  position: relative;
+  background: var(--deep);
+  color: var(--ivory);
+}
+
+.collection-sticky {
+  position: relative;
+  overflow: hidden;
+}
+
+.collection-rail {
+  padding-block: clamp(5rem, 11vw, 9rem) clamp(2.5rem, 5vw, 4rem);
+}
+
+.collection-head {
+  padding-inline: var(--gutter);
+  max-width: 44rem;
+  margin-bottom: clamp(3rem, 7vw, 5rem);
+}
+
+.collection-track {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(1.25rem, 2.6vw, 3rem);
+  padding-inline: var(--gutter);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  -webkit-overflow-scrolling: touch;
+}
+
+.collection-track > * {
+  scroll-snap-align: start;
+  flex: none;
+}
+
+.collection-progress {
+  position: relative;
+  height: 1px;
+  margin: 0 var(--gutter) clamp(3.5rem, 8vw, 5rem);
+  background: rgba(247, 244, 236, 0.18);
+}
+
+/* Pinned, scroll-driven mode is switched on by the component once it has
+   measured the rail. Until then it is an ordinary swipeable row. */
+.collection[data-pinned="true"] .collection-sticky {
+  position: sticky;
+  top: 0;
+  height: max(100vh, 100svh);
+}
+
+.collection[data-pinned="true"] .collection-rail {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 100%;
+  padding-block: 0;
+  will-change: transform;
+}
+
+.collection[data-pinned="true"] .collection-head {
+  flex: none;
+  width: min(46vw, 44rem);
+  max-width: none;
+  margin-bottom: 0;
+  padding-right: clamp(2rem, 5vw, 6rem);
+}
+
+.collection[data-pinned="true"] .collection-track {
+  overflow: visible;
+  scroll-snap-type: none;
+  width: max-content;
+  padding-left: 0;
+  padding-right: 14vw;
+}
+
+.collection[data-pinned="true"] .collection-progress {
+  margin: 0;
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(1.5rem, 4vh, 2.75rem);
+}
+
+.collection-progress span {
+  display: block;
+  height: 100%;
+  background: var(--brass);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.niche {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: clamp(15.5rem, 23vw, 22rem);
+}
+
+.collection[data-pinned="true"] .niche {
+  /* Keep the whole niche, caption included, inside short laptop screens. */
+  width: min(clamp(15.5rem, 23vw, 22rem), 37vh);
+}
+
+.collection[data-pinned="true"] .niche .font-serif {
+  min-height: 2.4em;
+}
+
+/* Phones and upright tablets: heading stays, niches walk beneath it.
+   Vertical scroll still drives the same camera along the same wall. */
+@media (orientation: portrait), (max-width: 767px) {
+  .collection[data-pinned="true"] .collection-rail {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    width: 100%;
+    padding-top: calc(var(--header-h) + 2.1rem);
+    padding-bottom: 2.6rem;
+  }
+
+  .collection[data-pinned="true"] .collection-head {
+    width: auto;
+    max-width: 36rem;
+    padding-inline: var(--gutter);
+    padding-right: var(--gutter);
+    margin-bottom: 1.15rem;
+  }
+
+  .collection[data-pinned="true"] .collection-head .display-lg {
+    font-size: clamp(2.05rem, 8.8vw, 3.2rem);
+  }
+
+  .collection[data-pinned="true"] .collection-head .lead {
+    margin-top: 0.75rem;
+    font-size: 0.92rem;
+  }
+
+  .collection[data-pinned="true"] .collection-track {
+    padding-inline: var(--gutter);
+    padding-right: 18vw;
+    will-change: transform;
+  }
+
+  .collection[data-pinned="true"] .niche {
+    /* One complete niche, with the next one waiting at the edge. */
+    width: min(68vw, 16.25rem);
+  }
+
+  .collection[data-pinned="true"] .niche .font-serif {
+    font-size: 1.4rem;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .collection[data-pinned="true"] .collection-head .lead {
+    display: none;
+  }
+
+  .collection[data-pinned="true"] .collection-rail {
+    padding-top: calc(var(--header-h) + 1.35rem);
+    padding-bottom: 2.15rem;
+  }
+
+  .collection[data-pinned="true"] .collection-head {
+    margin-bottom: 0.85rem;
+  }
+
+  .collection[data-pinned="true"] .collection-head .display-lg {
+    font-size: clamp(1.85rem, 8.2vw, 2.45rem);
+  }
+}
+
+@media (orientation: portrait) and (min-width: 768px) {
+  .collection[data-pinned="true"] .niche {
+    width: min(38vw, 17.5rem);
+  }
+}
+
+@media (orientation: portrait) and (max-height: 700px), (max-width: 767px) and (max-height: 700px) {
+  .collection[data-pinned="true"] .niche {
+    width: min(66vw, 15.5rem);
+  }
+
+  .collection[data-pinned="true"] .collection-head .lead {
+    display: none;
+  }
+}
+
+/* Landscape phones: keep the sideways walk, but size niches to the short frame. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .collection[data-pinned="true"] .collection-head {
+    width: min(32vw, 20rem);
+    padding-right: 1.25rem;
+  }
+
+  .collection[data-pinned="true"] .collection-head .display-lg {
+    font-size: clamp(1.7rem, 7.4vh, 2.35rem);
+  }
+
+  .collection[data-pinned="true"] .collection-head .lead,
+  .collection[data-pinned="true"] .niche-copy {
+    display: none;
+  }
+
+  .collection[data-pinned="true"] .niche {
+    width: min(22vw, 48vh);
+  }
+
+  .collection[data-pinned="true"] .niche .font-serif {
+    margin-top: 0.7rem;
+    font-size: 1.05rem;
+    min-height: 2.3em;
+  }
+
+  .collection[data-pinned="true"] .niche .eyebrow.mt-4 {
+    margin-top: 0.55rem;
+  }
+}
+
+.niche-frame {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 999rem 999rem 0 0;
+  overflow: hidden;
+  background: var(--forest);
+  transition: transform 1.2s var(--ease-out);
+  /* Warm rim light, like the lit niches in the store. */
+  box-shadow:
+    0 0 0 1px rgba(197, 168, 117, 0.35),
+    0 2.5rem 5rem -2.5rem rgba(0, 0, 0, 0.7);
+}
+
+.niche-frame img {
+  will-change: transform;
+}
+
+.niche-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* A fine brass lip, and a little fall-off at the foot of the niche. */
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(197, 168, 117, 0.28);
+  background: linear-gradient(0deg, rgba(3, 47, 41, 0.45) 0%, rgba(3, 47, 41, 0) 26%);
+}
+
+.niche:hover .niche-frame,
+.niche:focus-visible .niche-frame {
+  transform: scale(1.03);
+}
+
+.catalogue-filters > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .catalogue-filters > summary {
+    display: none;
+  }
+
+  /* Closed <details> hides its fields; wide screens keep the filter row. */
+  .catalogue-filters:not([open]) > :not(summary) {
+    display: revert;
+  }
+}
+
+@media (max-height: 540px) {
+  .header-notice p {
+    padding-block: 0.28rem;
+    font-size: 0.625rem;
+    line-height: 1.3;
+  }
+
+  .catalogue-page header {
+    padding-top: 0.7rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .catalogue-page header .lead {
+    display: none;
+  }
+
+  .catalogue-page h1 {
+    margin-top: 0.4rem;
+    font-size: clamp(1.55rem, 7.4vh, 2rem);
+  }
+
+  .catalogue-page nav[aria-label="Ranges"] a {
+    padding-block: 0.45rem;
+  }
+
+  .catalogue-form {
+    margin-top: 0.45rem;
+  }
+
+  .services-page header {
+    padding-top: 0.85rem;
+    padding-bottom: 0.7rem;
+  }
+
+  .services-page header .lead,
+  .services-page header .mt-8 {
+    display: none;
+  }
+
+  .services-page li:first-child {
+    padding-top: 1.1rem;
+  }
+
+  #philosophy .section-pad {
+    padding-block: 1.35rem 2rem;
+  }
+
+  #philosophy .mt-12 {
+    margin-top: 1rem;
+  }
+
+  #philosophy .display-xl {
+    font-size: clamp(2.15rem, 11vh, 3.1rem);
+  }
+
+  #philosophy .display-sm {
+    font-size: 1.15rem;
+  }
+
+  #philosophy .lead {
+    display: none;
+  }
+
+  .visit-panel {
+    padding-top: calc(var(--header-h) + 1.4rem);
+    padding-bottom: 1.4rem;
+  }
+
+  .visit-panel .display-xl {
+    margin-top: 0.7rem;
+    font-size: clamp(2.1rem, 12vh, 3.1rem);
+  }
+
+  .visit-panel .mt-10 {
+    margin-top: 1.1rem;
+  }
+
+  .visit-panel .mt-14 {
+    margin-top: 1.2rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .catalogue-page header {
+    padding-top: 0.28rem;
+    padding-bottom: 0.22rem;
+  }
+
+  .catalogue-page h1 {
+    margin-top: 0.12rem;
+    max-width: none;
+    font-size: 1.28rem;
+    line-height: 1.15;
+  }
+
+  .catalogue-page nav[aria-label="Ranges"] a {
+    padding-block: 0.22rem;
+  }
+
+  .catalogue-form {
+    margin-top: 0.18rem;
+  }
+
+  .catalogue-form > label.relative {
+    grid-column: span 1;
+  }
+
+  .catalogue-form .field-input {
+    padding-block: 0.38rem;
+  }
+
+  .catalogue-filters {
+    grid-column: span 1;
+    align-self: end;
+    padding-bottom: 0.38rem;
+  }
+
+  .catalogue-count {
+    margin-top: 0.4rem;
+  }
+
+  .people-copy .lead,
+  .people-copy .mt-4 {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .catalogue-page article .eyebrow {
+    letter-spacing: 0.16em;
+  }
+}
+
+@media (max-width: 420px) {
+  .product-badges span {
+    padding-inline: 0.35rem;
+    font-size: 0.5625rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+.niche-rule {
+  height: 1px;
+  background: rgba(197, 168, 117, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.niche-rule::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--brass);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s var(--ease-out);
+}
+
+.niche:hover .niche-rule::after,
+.niche:focus-visible .niche-rule::after {
+  transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   People: the handover, framed and then full-bleed
+   -------------------------------------------------------------------------- */
+
+.people {
+  position: relative;
+  background: var(--ivory);
+  color: var(--ink);
+}
+
+/* Default: an ordinary two-part section (phones, reduced motion, Save-Data). */
+.people-sticky {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  width: min(96rem, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+  padding-block: clamp(4.5rem, 11vw, 9rem);
+}
+
+.people-film {
+  position: relative;
+  overflow: hidden;
+  background: var(--deep);
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 768px) {
+  .people-sticky {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+    align-items: center;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 599px) {
+  .people-sticky {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 1.15rem 1.4rem;
+  }
+
+  .people-copy .display-md {
+    margin-top: 0.85rem;
+    font-size: clamp(1.7rem, 8.4vh, 2.35rem);
+  }
+
+  .people-copy .lead {
+    margin-top: 0.7rem;
+    font-size: 0.86rem;
+  }
+
+  .people-copy dl,
+  .people-copy .mt-9 {
+    margin-top: 0.85rem;
+  }
+
+  .people-film {
+    aspect-ratio: 5 / 4;
+    max-height: calc(100svh - 5.5rem);
+  }
+}
+
+.people-film img,
+.people-film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.people-film video,
+.people-film .people-poster-wide,
+.people-film .people-poster-start,
+.people-close {
+  display: none;
+}
+
+.people-frame {
+  --o: 0;
+}
+
+/* Phones and upright tablets: the copy is read first, then the film pins in an
+   arch, opens to the full screen, and the bag changes hands. */
+.people[data-pinned="tall"] .people-sticky {
+  display: block;
+  width: auto;
+  padding: 0;
+}
+
+.people[data-pinned="tall"] .people-copy {
+  width: min(44rem, calc(100% - 2 * var(--gutter)));
+  margin-inline: var(--gutter);
+  padding-block: clamp(2.75rem, 8vw, 4.25rem) 1.35rem;
+}
+
+.people[data-pinned="tall"] .people-stage {
+  height: 300svh;
+}
+
+.people[data-pinned="tall"] .people-frame {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  /* The room darkens around the picture as it opens. */
+  background: color-mix(in srgb, var(--deep) clamp(0%, calc((var(--o) - 0.6) * 260%), 100%), var(--ivory));
+}
+
+/* Not quite full height: a taller crop would push the pharmacist's face or the
+   bag out of the picture. The film melts into the green below it instead. */
+.people[data-pinned="tall"] .people-film {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 78svh;
+  aspect-ratio: auto;
+  background: none;
+  clip-path: inset(
+    calc(9svh * (1 - var(--o))) calc(var(--gutter) * (1 - var(--o))) 0 calc(var(--gutter) * (1 - var(--o))) round
+      calc(50vw * (1 - var(--o))) calc(50vw * (1 - var(--o))) 0 0
+  );
+  will-change: clip-path;
+}
+
+.people[data-pinned="tall"] .people-film :is(img, video) {
+  object-position: 60% 50%;
+}
+
+.people[data-pinned="tall"] .people-film .people-poster-tall {
+  display: none;
+}
+
+.people[data-pinned="tall"] .people-film .people-poster-start,
+.people[data-pinned="tall"] .people-film video {
+  display: block;
+}
+
+.people[data-pinned="tall"] .people-film video {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.people[data-pinned="tall"] .people-film video[data-ready="true"] {
+  opacity: 1;
+}
+
+.people[data-pinned="tall"] .people-close {
+  position: absolute;
+  inset-inline: var(--gutter);
+  bottom: clamp(2.25rem, 7svh, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  color: var(--ivory);
+  visibility: hidden;
+}
+
+/* Pinned: the handover plays under the visitor's scroll, first as a framed
+   picture beside the copy, then opening to the whole screen. */
+.people[data-pinned="wide"] .people-stage,
+.people[data-pinned="wide"] .people-frame {
+  display: contents;
+}
+
+.people[data-pinned="wide"] {
+  height: 330vh;
+}
+
+.people[data-pinned="wide"] .people-sticky {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: auto;
+  height: 100vh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.people[data-pinned="wide"] .people-film {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  clip-path: inset(
+    calc(15vh * (1 - var(--o))) calc(var(--gutter) * (1 - var(--o))) calc(15vh * (1 - var(--o)))
+      calc(46vw * (1 - var(--o)))
+  );
+  will-change: clip-path;
+}
+
+.people[data-pinned="wide"] .people-film .people-poster-tall {
+  display: none;
+}
+
+.people[data-pinned="wide"] .people-film .people-poster-wide {
+  display: block;
+}
+
+.people[data-pinned="wide"] .people-film video {
+  display: block;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.people[data-pinned="wide"] .people-film video[data-ready="true"] {
+  opacity: 1;
+}
+
+/* Legibility for the closing line once the picture is full-bleed. */
+.people[data-pinned="tall"] .people-film::after,
+.people[data-pinned="wide"] .people-film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 80% at 0% 100%, rgba(3, 47, 41, 0.82) 0%, rgba(3, 47, 41, 0) 100%),
+    linear-gradient(0deg, rgba(3, 47, 41, 0.86) 0%, rgba(3, 47, 41, 0.2) 46%, rgba(3, 47, 41, 0) 70%);
+  opacity: var(--o);
+  pointer-events: none;
+}
+
+.people[data-pinned="tall"] .people-film::after {
+  background: linear-gradient(0deg, var(--deep) 0%, rgba(3, 47, 41, 0.72) 16%, rgba(3, 47, 41, 0) 44%);
+}
+
+.people[data-pinned="wide"] .people-copy {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--gutter);
+  width: calc(46vw - var(--gutter) - clamp(2rem, 4.5vw, 5.5rem));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.people[data-pinned="wide"] .people-close {
+  position: absolute;
+  inset-inline: var(--gutter);
+  bottom: clamp(2.5rem, 8vh, 5.5rem);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3rem;
+  color: var(--ivory);
+  visibility: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Forms
+   -------------------------------------------------------------------------- */
+
+.field-input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  background: transparent;
+  padding: 0.7rem 0;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  border-radius: 0;
+  outline: none;
+  transition: border-color var(--dur-fast) ease;
+}
+
+.field-input::placeholder {
+  color: color-mix(in srgb, var(--mute) 70%, transparent);
+}
+
+.field-input:focus {
+  border-bottom-color: var(--emerald);
+  box-shadow: 0 1px 0 0 var(--emerald);
+}
+
+.field-input:focus-visible {
+  outline: none;
+}
+
+select.field-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23202724' stroke-width='1.4'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.15rem center;
+  padding-right: 1.5rem;
+}
+
+.check {
+  appearance: none;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.2rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+  border-radius: 1px;
+  background: #fff;
+  display: inline-grid;
+  place-content: center;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.check::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.3rem;
+  border-left: 1.5px solid var(--ivory);
+  border-bottom: 1.5px solid var(--ivory);
+  transform: rotate(-45deg) translate(0.05rem, -0.05rem) scale(0);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.check:checked {
+  background: var(--emerald);
+  border-color: var(--emerald);
+}
+
+.check:checked::after {
+  transform: rotate(-45deg) translate(0.05rem, -0.05rem) scale(1);
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion: everything resolves to its resting state.
+   -------------------------------------------------------------------------- */
+
+/* Without scripts the doorway never animates, so the copy must sit in
+   normal document flow. Absolute/sticky scenes with 0 computed svh were
+   collapsing the heading to a 0×0 box in no-JS browsers. */
+html:not(.js) .hero {
+  height: auto;
+  min-height: 100vh;
+}
+html:not(.js) .hero-sticky {
+  position: relative;
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+}
+html:not(.js) .hero-copy {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: auto;
+  max-width: 40rem;
+  min-width: 0;
+  transform: none;
+  padding: 18vh var(--gutter) 5rem;
+}
+html:not(.js) .hero-copy .line > span {
+  transform: none;
+}
+html:not(.js) .hero-intro,
+html:not(.js) .hero-cue,
+html:not(.js) .hero-scene,
+html:not(.js) .hero-title-stage {
+  display: none;
+}
+html:not(.js) .hero-door {
+  --open: 1;
+  --shut: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  html.js [data-reveal],
+  html.js [data-reveal] .line > span,
+  html.js [data-reveal="clip"] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .hero {
+    --hero-scrub: 0vh;
+    height: 200svh;
+  }
+
+  .collection[data-pinned="true"],
+  .people[data-pinned="wide"] {
+    height: auto !important;
   }
 }

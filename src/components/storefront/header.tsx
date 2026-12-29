@@ -1,223 +1,319 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { IconBag, IconClose, IconMenu, IconSearch, IconUser } from "@/components/icons";
 import { Logo } from "@/components/logo";
-import {
-  IconBag,
-  IconChevron,
-  IconClose,
-  IconMenu,
-  IconPin,
-  IconSearch,
-  IconUser,
-} from "@/components/icons";
-import { logoutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
-
-export const DEMO_CITIES = [
-  "Bengaluru",
-  "Mysuru",
-  "Chennai",
-  "Hyderabad",
-  "Pune",
-  "Mumbai",
-];
+import { SearchBox } from "./search-box";
 
 type Cat = { slug: string; name: string };
-type Brand = { slug: string; name: string };
+
+const NAV = [
+  { href: "/products", label: "The Collection" },
+  { href: "/prescription", label: "Prescriptions" },
+  { href: "/services", label: "Services" },
+  { href: "/about", label: "The Pharmacy" },
+  { href: "/contact", label: "Visit" },
+];
 
 export function HeaderClient({
   categories,
-  brands,
+  notice,
   tools,
 }: {
   categories: Cat[];
-  brands: Brand[];
+  /** Regulatory / trading notice. Always rendered; never hidden by design. */
+  notice: string;
   tools: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
-  const [catsOpen, setCatsOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const router = useRouter();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeMenuRef = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchKey, setSearchKey] = useState(0);
+  const overlayOpen = menuOpen || searchOpen;
 
+  // Tone and auto-hide are written straight to data attributes: they change
+  // on scroll, and re-rendering the whole header for that would be wasteful.
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+    const header = headerRef.current;
+    if (!header) return;
+    let lastY = window.scrollY;
+    let queued = 0;
 
-  function search(e: React.FormEvent) {
-    e.preventDefault();
-    const next = query.trim();
-    router.push(next ? `/products?q=${encodeURIComponent(next)}` : "/products");
-    setOpen(false);
-  }
+    const update = () => {
+      queued = 0;
+      const y = window.scrollY;
+
+      // Ivory lettering while the film is behind the bar, ink afterwards.
+      let overFilm = false;
+      if (isHome) {
+        const next = document.getElementById("philosophy");
+        overFilm = next ? next.getBoundingClientRect().top > header.offsetHeight : y < 8;
+      }
+      header.dataset.tone = overFilm ? "dark" : "light";
+
+      if (y < 96 || header.contains(document.activeElement)) header.dataset.hidden = "false";
+      else if (y > lastY + 6) header.dataset.hidden = "true";
+      else if (y < lastY - 6) header.dataset.hidden = "false";
+      lastY = y;
+    };
+    const onScroll = () => {
+      if (!queued) queued = window.requestAnimationFrame(update);
+    };
+    const onFocus = () => {
+      header.dataset.hidden = "false";
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    header.addEventListener("focusin", onFocus);
+    return () => {
+      window.cancelAnimationFrame(queued);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      header.removeEventListener("focusin", onFocus);
+    };
+  }, [isHome]);
+
+  // Escape closes whichever layer is open and returns focus to its trigger.
+  // Tab stays inside the open layer; the header behind it is inert.
+  useEffect(() => {
+    if (!overlayOpen) return;
+    const header = headerRef.current;
+    if (header) header.inert = true;
+    const root = document.querySelector<HTMLElement>(menuOpen ? ".menu-panel" : ".search-sheet");
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setSearchOpen(false);
+        window.requestAnimationFrame(() => menuButtonRef.current?.focus());
+        return;
+      }
+      if (event.key !== "Tab" || !root) return;
+      const list = [...root.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")].filter(
+        (node) => !node.hasAttribute("disabled") && node.getClientRects().length,
+      );
+      if (!list.length) return;
+      const first = list[0];
+      const last = list[list.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (header) header.inert = false;
+    };
+  }, [overlayOpen, menuOpen]);
+
+  // The full-screen menu owns the viewport on phones; stop the page behind it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeMenuRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen]);
+
+  const openSearch = () => {
+    setMenuOpen(false);
+    setSearchKey((key) => key + 1);
+    setSearchOpen(true);
+  };
+  const closeAll = () => {
+    setMenuOpen(false);
+    setSearchOpen(false);
+  };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/5 bg-white/95 backdrop-blur-md">
-      <div className="container-wide flex h-14 items-center gap-2 lg:h-16 lg:gap-5">
-        <button
-          type="button"
-          className="grid h-9 w-9 place-items-center rounded-full text-emerald lg:hidden"
-          onClick={() => setOpen(true)}
-          aria-label="Open menu"
-        >
-          <IconMenu />
-        </button>
-        <Logo />
-        <div className="relative hidden lg:block">
-          <button
-            type="button"
-            className="flex items-center gap-1 text-sm text-ink"
-            onClick={() => setCatsOpen((v) => !v)}
-            aria-expanded={catsOpen}
-          >
-            All Categories <IconChevron size={16} />
-          </button>
-          {catsOpen ? (
-            <div className="absolute left-0 top-10 z-50 w-64 rounded-2xl border border-ink/10 bg-white p-2 shadow-[0_24px_50px_-28px_rgba(3,61,53,0.45)]">
-              {categories.map((category) => (
+    <>
+      <header
+        ref={headerRef}
+        className="site-header"
+        data-overlay={isHome}
+        data-tone={isHome ? "dark" : "light"}
+        data-hidden="false"
+      >
+        <div className="header-notice">
+          <p className="container-wide text-balance py-1.5 text-center text-[0.6875rem] leading-[1.45] tracking-wide sm:text-xs">
+            {notice}
+          </p>
+        </div>
+        <div className="header-bar">
+          <div className="container-wide flex h-[var(--header-h)] items-center justify-between gap-6">
+            <Logo />
+            <nav className="hidden items-center gap-9 lg:flex" aria-label="Primary">
+              {NAV.map((item) => (
                 <Link
-                  key={category.slug}
-                  href={`/products?category=${category.slug}`}
-                  className="block rounded-xl px-3 py-2 text-sm text-ink hover:bg-ivory"
-                  onClick={() => setCatsOpen(false)}
+                  key={item.href}
+                  href={item.href}
+                  className="nav-link"
+                  aria-current={pathname.startsWith(item.href) ? "page" : undefined}
                 >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="flex items-center gap-0.5 sm:gap-1.5">
+              <button
+                type="button"
+                onClick={openSearch}
+                className="grid h-11 w-11 place-items-center"
+                aria-label="Search the collection"
+                aria-haspopup="dialog"
+              >
+                <IconSearch size={19} />
+              </button>
+              {tools}
+              <button
+                ref={menuButtonRef}
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                className="grid h-11 w-11 place-items-center lg:hidden"
+                aria-label="Open menu"
+                aria-haspopup="dialog"
+                aria-expanded={menuOpen}
+              >
+                <IconMenu size={22} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Full-screen menu */}
+      <div
+        className="menu-panel lg:hidden"
+        data-open={menuOpen}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        inert={!menuOpen}
+      >
+        <div className="flex h-full flex-col overflow-y-auto">
+          <div className="container-wide flex h-[var(--header-h)] flex-none items-center justify-between">
+            <Logo onClick={closeAll} />
+            <button
+              ref={closeMenuRef}
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              className="grid h-11 w-11 place-items-center"
+              aria-label="Close menu"
+            >
+              <IconClose size={22} />
+            </button>
+          </div>
+          <nav className="container-wide flex-1 pb-6 pt-8" aria-label="Menu">
+            <ul>
+              {NAV.map((item, index) => (
+                <li
+                  key={item.href}
+                  className="menu-item border-b border-ivory/12"
+                  style={{ "--i": index } as React.CSSProperties}
+                >
+                  <Link
+                    href={item.href}
+                    onClick={closeAll}
+                    className="flex items-baseline justify-between py-4 font-serif text-[2.1rem] leading-none"
+                  >
+                    {item.label}
+                    <span className="eyebrow text-brass">{String(index + 1).padStart(2, "0")}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div
+              className="menu-item mt-9 grid grid-cols-2 gap-x-6 gap-y-3 text-sm text-ivory/75"
+              style={{ "--i": NAV.length + 1 } as React.CSSProperties}
+            >
+              <p className="eyebrow col-span-2 mb-1 text-brass">Browse by range</p>
+              {categories.map((category) => (
+                <Link key={category.slug} href={`/products?category=${category.slug}`} onClick={closeAll}>
                   {category.name}
                 </Link>
               ))}
             </div>
-          ) : null}
-        </div>
-        <form onSubmit={search} className="hidden min-w-0 flex-1 lg:flex">
-          <label className="relative flex w-full max-w-xl items-center">
-            <span className="sr-only">Search medicines and healthcare products</span>
-            <IconSearch className="pointer-events-none absolute left-4 text-mute" size={18} />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search medicines, wellness products, SKU…"
-              className="h-10 w-full rounded-full border border-ink/10 bg-ivory pl-11 pr-4 text-sm outline-none transition-shadow placeholder:text-mute focus:border-teal/30 focus:bg-white focus:shadow-[0_0_0_4px_rgba(8,127,112,0.08)]"
-            />
-          </label>
-        </form>
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-          <LocationPicker />
-          {tools}
-          <Link
-            href="/products"
-            className="hidden h-10 w-10 place-items-center rounded-full text-emerald sm:grid lg:hidden"
-            aria-label="Search"
+          </nav>
+          <div
+            className="menu-item container-wide flex flex-none flex-wrap items-center gap-x-7 gap-y-3 border-t border-ivory/12 py-6 text-sm"
+            style={{ "--i": NAV.length + 2 } as React.CSSProperties}
           >
-            <IconSearch />
-          </Link>
+            <button type="button" onClick={openSearch} className="flex items-center gap-2">
+              <IconSearch size={17} /> Search
+            </button>
+            <Link href="/enquiry" onClick={closeAll}>
+              Enquiry basket
+            </Link>
+            <Link href="/login" onClick={closeAll}>
+              Account
+            </Link>
+          </div>
         </div>
       </div>
 
-      {open ? (
-        <div className="fixed inset-0 z-50 bg-forest/40 lg:hidden" onClick={() => setOpen(false)}>
-          <nav
-            className="absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] flex-col bg-white p-5 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-6 flex items-center justify-between">
-              <Logo />
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu">
-                <IconClose />
+      {/* Search sheet */}
+      <div
+        className="search-sheet"
+        data-open={searchOpen}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search the collection"
+        inert={!searchOpen}
+      >
+        <div className="search-scrim" onClick={() => setSearchOpen(false)} />
+        <div className="search-body on-light">
+          <div className="container-wide pb-10 pt-6 sm:pb-14 sm:pt-8">
+            <div className="flex items-center justify-between">
+              <p className="eyebrow text-brass-ink">Search the collection</p>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="grid h-11 w-11 place-items-center text-ink"
+                aria-label="Close search"
+              >
+                <IconClose size={22} />
               </button>
             </div>
-            <form onSubmit={search} className="mb-5">
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search products or SKU"
-                className="h-11 w-full rounded-full border border-ink/10 bg-ivory px-4 text-sm"
+            <div className="mt-4 max-w-4xl sm:mt-8">
+              <SearchBox
+                key={searchKey}
+                variant="sheet"
+                autoFocus={searchOpen}
+                onNavigate={() => setSearchOpen(false)}
+                placeholder="What are you looking for?"
               />
-            </form>
-            <div className="space-y-1 overflow-y-auto text-sm">
-              <Link href="/products" className="block rounded-xl px-3 py-2.5" onClick={() => setOpen(false)}>
-                All products
-              </Link>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[0.8125rem] text-mute sm:mt-10">
+              <span className="eyebrow mr-2 text-brass-ink">Ranges</span>
               {categories.map((category) => (
                 <Link
                   key={category.slug}
                   href={`/products?category=${category.slug}`}
-                  className="block rounded-xl px-3 py-2.5"
-                  onClick={() => setOpen(false)}
+                  onClick={() => setSearchOpen(false)}
+                  className="transition-colors hover:text-emerald"
                 >
                   {category.name}
                 </Link>
               ))}
-              <div className="my-3 h-px bg-ink/10" />
-              {brands.slice(0, 6).map((brand) => (
-                <Link
-                  key={brand.slug}
-                  href={`/products?brand=${brand.slug}`}
-                  className="block rounded-xl px-3 py-2.5 text-mute"
-                  onClick={() => setOpen(false)}
-                >
-                  {brand.name}
-                </Link>
-              ))}
-              <Link href="/prescription" className="block rounded-xl px-3 py-2.5" onClick={() => setOpen(false)}>
-                Upload prescription
-              </Link>
-              <Link href="/contact" className="block rounded-xl px-3 py-2.5" onClick={() => setOpen(false)}>
-                Contact
-              </Link>
             </div>
-          </nav>
+          </div>
         </div>
-      ) : null}
-    </header>
-  );
-}
-
-function LocationPicker() {
-  const [city, setCity] = useState("Select locality");
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div className="relative hidden lg:block">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 rounded-full px-2 py-1.5 text-left text-sm text-ink"
-      >
-        <IconPin size={16} className="text-teal" />
-        <span>
-          <span className="block text-[10px] uppercase tracking-wider text-mute">
-            Service locality
-          </span>
-          <span className="flex items-center gap-1">
-            {city} <IconChevron size={14} />
-          </span>
-        </span>
-      </button>
-      {open ? (
-        <div className="absolute right-0 top-12 z-50 w-56 rounded-2xl border border-ink/10 bg-white p-2 shadow-[0_24px_50px_-28px_rgba(3,61,53,0.45)]">
-          <p className="px-3 py-2 text-[11px] leading-4 text-mute">
-            Demonstration cities. Coverage must be verified by the client.
-          </p>
-          {DEMO_CITIES.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-ivory"
-              onClick={() => {
-                setCity(item);
-                setOpen(false);
-              }}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -230,56 +326,38 @@ export function HeaderTools({
   role?: string;
   count: number;
 }) {
+  const staff = Boolean(name) && role !== "CUSTOMER";
   return (
-    <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-      {name ? (
-        <form action={logoutAction}>
-          <button
-            type="submit"
-            className="flex items-center gap-2 rounded-full px-2 py-1.5 text-sm text-ink"
-          >
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-ivory text-emerald">
-              <IconUser size={16} />
-            </span>
-            <span className="hidden text-left leading-tight lg:block">
-              <span className="block text-[10px] uppercase tracking-wider text-mute">
-                {role === "CUSTOMER" ? "Account" : "Staff"}
-              </span>
-              {name.split(" ")[0]}
-            </span>
-          </button>
-        </form>
-      ) : (
-          <Link
-            href="/login"
-            className="flex items-center gap-2 rounded-full px-0 py-1.5 text-sm text-ink sm:px-2"
-          >
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-ivory text-emerald">
-            <IconUser size={16} />
-          </span>
-          <span className="hidden text-left leading-tight lg:block">
-            <span className="block text-[10px] uppercase tracking-wider text-mute">
-              Account
-            </span>
-            Sign in
-          </span>
+    <>
+      {staff ? (
+        <Link href="/admin" className="nav-link mx-2 hidden lg:block">
+          Admin
         </Link>
-      )}
+      ) : null}
+      <Link
+        href={name ? "/account" : "/login"}
+        className="hidden h-11 w-11 place-items-center sm:grid"
+        aria-label={name ? `Account: ${name}` : "Sign in"}
+      >
+        <IconUser size={19} />
+      </Link>
       <Link
         href="/enquiry"
-        className="relative grid h-9 w-9 place-items-center rounded-full text-emerald sm:h-10 sm:w-10"
-        aria-label={`Enquiry basket, ${count} items`}
+        className="relative grid h-11 w-11 place-items-center"
+        aria-label={`Enquiry basket, ${count} ${count === 1 ? "item" : "items"}`}
       >
-        <IconBag />
+        <IconBag size={19} />
         <span
+          aria-hidden="true"
           className={cn(
-            "absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-semibold text-forest",
-            count === 0 && "opacity-0",
+            "absolute right-1 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-brass px-1 text-[0.625rem] font-bold leading-none text-deep",
+            count === 0 && "hidden",
           )}
         >
           {count}
         </span>
       </Link>
-    </div>
+    </>
   );
 }
+

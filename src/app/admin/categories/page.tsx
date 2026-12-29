@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import { revalidatePath, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { canManageCatalogue } from "@/lib/permissions";
-import { Button, Notice } from "@/components/ui";
+import { Button, Field, Notice } from "@/components/ui";
 
 async function createCategory(formData: FormData) {
   "use server";
@@ -17,7 +17,7 @@ async function createCategory(formData: FormData) {
       name,
       slug,
       description: String(formData.get("description") || ""),
-      image: String(formData.get("image") || "/images/categories/devices.jpg"),
+      image: String(formData.get("image") || "/images/niches/essentials.webp"),
       sortOrder: count + 1,
     },
   });
@@ -39,11 +39,11 @@ export default async function CategoriesAdminPage() {
         ))}
       </ul>
       {canManageCatalogue(user.role) ? (
-        <form action={createCategory} className="mt-8 max-w-md space-y-3 rounded-2xl bg-white p-5">
-          <input name="name" placeholder="Name" className="w-full rounded-xl border px-3 py-2" required />
-          <input name="slug" placeholder="slug" className="w-full rounded-xl border px-3 py-2" required />
-          <input name="description" placeholder="Description" className="w-full rounded-xl border px-3 py-2" />
-          <input name="image" placeholder="Image path" className="w-full rounded-xl border px-3 py-2" />
+        <form action={createCategory} className="mt-8 max-w-md space-y-5 rounded-2xl bg-white p-5">
+          <Field label="Name" name="name" required />
+          <Field label="Web address name" name="slug" placeholder="for example, eye-care" required />
+          <Field label="Description" name="description" />
+          <Field label="Image path" name="image" placeholder="/images/niches/essentials.webp" />
           <Button type="submit">Add category</Button>
         </form>
       ) : (

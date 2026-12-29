@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import { revalidatePath, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { canManageCatalogue } from "@/lib/permissions";
-import { Button } from "@/components/ui";
+import { Button, Field, Notice } from "@/components/ui";
 
 async function createBrand(formData: FormData) {
   "use server";
@@ -17,6 +17,7 @@ async function createBrand(formData: FormData) {
 }
 
 export default async function BrandsAdminPage() {
+  const user = await requireAdmin();
   const brands = await prisma.brand.findMany({ orderBy: { name: "asc" } });
   return (
     <div>
@@ -28,11 +29,17 @@ export default async function BrandsAdminPage() {
           </li>
         ))}
       </ul>
-      <form action={createBrand} className="mt-8 max-w-md space-y-3 rounded-2xl bg-white p-5">
-        <input name="name" placeholder="Brand name" className="w-full rounded-xl border px-3 py-2" required />
-        <input name="slug" placeholder="slug" className="w-full rounded-xl border px-3 py-2" required />
-        <Button type="submit">Add brand</Button>
-      </form>
+      {canManageCatalogue(user.role) ? (
+        <form action={createBrand} className="mt-8 max-w-md space-y-5 rounded-2xl bg-white p-5">
+          <Field label="Brand name" name="name" required />
+          <Field label="Web address name" name="slug" placeholder="for example, careline" required />
+          <Button type="submit">Add brand</Button>
+        </form>
+      ) : (
+        <div className="mt-8 max-w-md">
+          <Notice>Your role can view brands but not add them.</Notice>
+        </div>
+      )}
     </div>
   );
 }

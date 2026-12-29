@@ -7,53 +7,103 @@ import { formatInrPaise } from "@/lib/utils";
 
 type Item = Product & { category: Category; brand: Brand };
 
-export function ProductCard({ product }: { product: Item }) {
+/**
+ * Price block shared by the card and the product page.
+ *
+ * A saving is shown only when the record carries an MRP that is genuinely
+ * higher than the selling price; it is computed, never typed in. Restricted
+ * medicines show no price at all.
+ */
+export function priceFacts(product: Pick<Product, "priceInPaise" | "mrpInPaise">) {
+  const price = formatInrPaise(product.priceInPaise);
+  const hasSaving =
+    product.priceInPaise != null &&
+    product.mrpInPaise != null &&
+    product.mrpInPaise > product.priceInPaise;
+  return {
+    price,
+    mrp: formatInrPaise(product.mrpInPaise),
+    hasSaving,
+    saving: hasSaving
+      ? Math.round(
+          ((product.mrpInPaise! - product.priceInPaise!) / product.mrpInPaise!) * 100,
+        )
+      : 0,
+  };
+}
+
+export function ProductCard({ product, index = 0 }: { product: Item; index?: number }) {
   const restricted =
     isRestrictedSchedule(product.classification) || product.requiresPrescription;
-  const price = formatInrPaise(product.priceInPaise);
+  const { price, mrp, hasSaving, saving } = priceFacts(product);
+  const href = `/products/${product.slug}`;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-[0_18px_40px_-32px_rgba(3,61,53,0.45)] transition-transform duration-300 hover:-translate-y-0.5">
-      <Link href={`/products/${product.slug}`} className="relative block aspect-[4/3] bg-ivory">
+    <article
+      className="group relative flex h-full flex-col"
+      data-reveal="up"
+      style={{ "--i": index % 4 } as React.CSSProperties}
+    >
+      <div className="img-zoom relative aspect-[4/3] bg-ivory-2">
         <Image
           src={product.image}
-          alt={product.name}
+          alt=""
           fill
-          sizes="(max-width: 768px) 80vw, 25vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 46vw"
+          className="object-cover"
         />
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        <div className="product-badges absolute left-0 top-0 flex flex-nowrap">
           <Badge tone={restricted ? "rx" : "emerald"}>
             {classificationShort(product.classification)}
           </Badge>
-          {product.isDemonstration ? <Badge tone="gold">Demo data</Badge> : null}
+          {product.isDemonstration ? <Badge tone="ivory">Demo data</Badge> : null}
         </div>
-      </Link>
-      <div className="flex flex-1 flex-col p-3.5">
-        <p className="text-[11px] uppercase tracking-[0.16em] text-mute">
-          {product.category.name}
-        </p>
-        <h3 className="mt-1 text-[13px] font-medium leading-snug text-ink sm:text-sm">
-          <Link href={`/products/${product.slug}`}>{product.name}</Link>
+      </div>
+
+      <div className="flex flex-1 flex-col border-b border-ink/12 pb-5 pt-5 transition-colors duration-700 group-hover:border-brass">
+        <p className="eyebrow text-mute">{product.category.name}</p>
+        <h3 className="mt-2.5 font-serif text-[1.12rem] font-medium leading-[1.2] text-forest sm:text-[1.35rem]">
+          {/* The whole card is the link target; the heading carries its name. */}
+          <Link href={href} className="after:absolute after:inset-0 after:content-['']">
+            {product.name}
+          </Link>
         </h3>
-        <p className="mt-1 text-xs text-mute">
+        <p className="mt-1.5 text-[0.8125rem] leading-5 text-mute">
           {product.manufacturer} · {product.packSize}
         </p>
-        <div className="mt-auto pt-4">
-          {restricted || !price ? (
-            <p className="text-sm text-emerald">Price on pharmacist review</p>
-          ) : (
-            <p className="text-sm">
-              <span className="font-medium text-ink">{price}</span>
-              <span className="ml-2 text-[11px] text-mute">Demonstration price</span>
+
+        <div className="mt-auto flex items-end justify-between gap-4 pt-6">
+          {restricted ? (
+            <p className="text-[0.8125rem] leading-5 text-rx">
+              Prescription required.
+              <span className="block text-mute">Supplied only after pharmacist review.</span>
             </p>
+          ) : price ? (
+            <p className="text-[0.8125rem] leading-5 text-mute">
+              {!hasSaving && mrp ? <span className="mr-2 text-[0.6875rem] uppercase tracking-[0.14em]">MRP</span> : null}
+              <span className="font-serif text-[1.35rem] leading-none text-ink">{price}</span>
+              {hasSaving ? (
+                <>
+                  <span className="ml-2">
+                    MRP <s>{mrp}</s>
+                  </span>
+                  <span className="ml-2 font-semibold text-emerald">{saving}% off</span>
+                </>
+              ) : null}
+              <span className="mt-1 hidden pt-1 text-[0.6875rem] sm:block">
+                {product.isDemonstration ? "Demonstration price · " : ""}Availability confirmed on
+                enquiry
+              </span>
+            </p>
+          ) : (
+            <p className="text-[0.8125rem] leading-5 text-mute">Price on enquiry</p>
           )}
-          <Link
-            href={`/products/${product.slug}`}
-            className="mt-3 inline-flex text-sm text-teal underline-offset-4 hover:underline"
+          <span
+            aria-hidden="true"
+            className="eyebrow flex-none pb-0.5 text-emerald transition-transform duration-700 ease-luxe group-hover:translate-x-1"
           >
-            View details
-          </Link>
+            View
+          </span>
         </div>
       </div>
     </article>

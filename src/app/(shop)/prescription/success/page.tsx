@@ -1,4 +1,5 @@
-import { Button, Notice } from "@/components/ui";
+import Link from "next/link";
+import { Notice, PageHeader } from "@/components/ui";
 import { getParam } from "@/lib/utils";
 
 export const instant = false;
@@ -11,22 +12,20 @@ export default async function PrescriptionSuccessPage({
 }) {
   const ref = getParam((await searchParams).ref);
   return (
-    <div className="container-page py-16">
-      <p className="text-[11px] uppercase tracking-[0.22em] text-gold">Received</p>
-      <h1 className="mt-2 font-serif text-4xl text-emerald">
-        Your prescription is with the pharmacist
-      </h1>
-      <div className="mt-6 max-w-xl space-y-4">
+    <div className="container-page pb-24 sm:pb-32">
+      <PageHeader eyebrow="Received" title="Your prescription is with the pharmacist." />
+      <div className="mt-10 max-w-xl space-y-6">
         <Notice tone="gold">
-          Reference <strong className="text-forest">{ref || "issued"}</strong>.
-          Keep this number. The file is pending review and has not been approved
-          or dispensed.
+          Reference <strong className="font-semibold text-forest">{ref || "issued"}</strong>. Keep
+          this number. The file is pending review and has not been approved or dispensed.
         </Notice>
         <p className="text-sm leading-7 text-mute">
-          Authorised staff will contact you using the details you provided if
-          more information is required.
+          Authorised staff will contact you using the details you provided if more
+          information is required.
         </p>
-        <Button href="/">Return home</Button>
+        <Link href="/" className="btn btn-emerald">
+          Return home
+        </Link>
       </div>
     </div>
   );

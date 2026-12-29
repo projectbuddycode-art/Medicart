@@ -49,6 +49,36 @@ export const ALLOWED_PRESCRIPTION_TYPES = [
 
 export const MAX_PRESCRIPTION_BYTES = 5 * 1024 * 1024;
 
+const SIGNATURES: Record<(typeof ALLOWED_PRESCRIPTION_TYPES)[number], number[]> = {
+  "application/pdf": [0x25, 0x50, 0x44, 0x46, 0x2d], // %PDF-
+  "image/jpeg": [0xff, 0xd8, 0xff],
+  "image/png": [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+};
+
+/**
+ * The type a browser reports is only a claim. Check that the first bytes of
+ * the file really are the PDF, JPG or PNG it says it is.
+ */
+export function matchesPrescriptionSignature(
+  bytes: Uint8Array,
+  type: string,
+  name = "",
+): boolean {
+  const claimed =
+    type in SIGNATURES
+      ? (type as keyof typeof SIGNATURES)
+      : /\.pdf$/i.test(name)
+        ? "application/pdf"
+        : /\.png$/i.test(name)
+          ? "image/png"
+          : /\.jpe?g$/i.test(name)
+            ? "image/jpeg"
+            : null;
+  if (!claimed) return false;
+  const signature = SIGNATURES[claimed];
+  return signature.every((byte, index) => bytes[index] === byte);
+}
+
 export function validatePrescriptionFile(file: File | null) {
   if (!file || file.size === 0) {
     return "Please attach a prescription as PDF, JPG or PNG.";

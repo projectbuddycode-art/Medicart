@@ -1,4 +1,5 @@
-import { Button, Notice } from "@/components/ui";
+import Link from "next/link";
+import { Notice, PageHeader } from "@/components/ui";
 import { getParam } from "@/lib/utils";
 
 export const instant = false;
@@ -11,15 +12,20 @@ export default async function EnquirySuccessPage({
 }) {
   const ref = getParam((await searchParams).ref);
   return (
-    <div className="container-page py-16">
-      <p className="text-[11px] uppercase tracking-[0.22em] text-gold">Received</p>
-      <h1 className="mt-2 font-serif text-4xl text-emerald">We have your enquiry</h1>
-      <div className="mt-6 max-w-xl space-y-4">
+    <div className="container-page pb-24 sm:pb-32">
+      <PageHeader eyebrow="Received" title="We have your enquiry." />
+      <div className="mt-10 max-w-xl space-y-6">
         <Notice tone="gold">
-          Reference <strong className="text-forest">{ref || "issued"}</strong>. This
-          is not a confirmed order or a medicine supply.
+          Reference <strong className="font-semibold text-forest">{ref || "issued"}</strong>. This is
+          not a confirmed order or a medicine supply.
         </Notice>
-        <Button href="/products">Continue browsing</Button>
+        <p className="text-sm leading-7 text-mute">
+          The pharmacy will confirm availability and price using the contact details you
+          provided.
+        </p>
+        <Link href="/products" className="btn btn-emerald">
+          Continue browsing
+        </Link>
       </div>
     </div>
   );

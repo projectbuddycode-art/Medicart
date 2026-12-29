@@ -14,14 +14,12 @@ export function Button({
   children: ReactNode;
 }) {
   const styles = cn(
-    "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:px-5 sm:py-2.5 sm:text-sm",
-    variant === "primary" && "bg-teal text-white hover:bg-emerald",
-    variant === "secondary" &&
-      "border border-white/30 bg-transparent text-white hover:bg-white/10",
-    variant === "ghost" &&
-      "border border-emerald/15 bg-white text-emerald hover:border-teal/40 hover:text-teal",
-    variant === "gold" && "bg-gold text-forest hover:bg-[#b99758]",
-    variant === "danger" && "bg-red-800 text-white hover:bg-red-900",
+    "btn",
+    variant === "primary" && "btn-emerald",
+    variant === "secondary" && "btn-outline-light",
+    variant === "ghost" && "btn-outline",
+    variant === "gold" && "btn-brass",
+    variant === "danger" && "btn-danger",
     className,
   );
   if (href) {
@@ -48,15 +46,24 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-wide",
-        tone === "emerald" && "bg-emerald/10 text-emerald",
-        tone === "gold" && "bg-gold/20 text-forest",
-        tone === "ivory" && "bg-ivory text-mute",
-        tone === "rx" && "bg-[#7a1f1f]/10 text-[#7a1f1f]",
-        tone === "muted" && "bg-black/5 text-mute",
+        "inline-flex items-center px-2 py-1 text-[0.625rem] font-semibold uppercase leading-none tracking-[0.16em]",
+        tone === "emerald" && "bg-emerald text-ivory",
+        tone === "gold" && "bg-brass text-deep",
+        tone === "ivory" && "bg-ivory-2 text-mute",
+        tone === "rx" && "bg-rx text-white",
+        tone === "muted" && "bg-ink/8 text-mute",
       )}
     >
       {children}
+    </span>
+  );
+}
+
+function FieldLabel({ label, required }: { label: string; required?: boolean }) {
+  return (
+    <span className="block text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-mute">
+      {label}
+      {required ? <span className="text-emerald"> *</span> : null}
     </span>
   );
 }
@@ -70,6 +77,8 @@ export function Field({
   placeholder,
   defaultValue,
   maxLength,
+  autoComplete,
+  inputMode,
 }: {
   label: string;
   name: string;
@@ -79,13 +88,12 @@ export function Field({
   placeholder?: string;
   defaultValue?: string;
   maxLength?: number;
+  autoComplete?: string;
+  inputMode?: "text" | "tel" | "email" | "numeric" | "search";
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm text-ink">
-        {label}
-        {required ? <span className="text-teal"> *</span> : null}
-      </span>
+      <FieldLabel label={label} required={required} />
       <input
         name={name}
         type={type}
@@ -93,9 +101,13 @@ export function Field({
         placeholder={placeholder}
         defaultValue={defaultValue}
         maxLength={maxLength}
-        className="w-full rounded-xl border border-ink/10 bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition-shadow placeholder:text-mute/70 focus:border-teal/40 focus:shadow-[0_0_0_4px_rgba(8,127,112,0.12)]"
+        autoComplete={autoComplete}
+        inputMode={inputMode}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
+        className="field-input mt-1"
       />
-      {error ? <p className="mt-1 text-xs text-red-800">{error}</p> : null}
+      {error ? <p id={`${name}-error`} className="mt-1.5 text-xs text-rx">{error}</p> : null}
     </label>
   );
 }
@@ -117,18 +129,16 @@ export function TextArea({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm text-ink">
-        {label}
-        {required ? <span className="text-teal"> *</span> : null}
-      </span>
+      <FieldLabel label={label} required={required} />
       <textarea
         name={name}
         required={required}
         placeholder={placeholder}
         rows={rows}
-        className="w-full rounded-xl border border-ink/10 bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition-shadow placeholder:text-mute/70 focus:border-teal/40 focus:shadow-[0_0_0_4px_rgba(8,127,112,0.12)]"
+        aria-invalid={error ? true : undefined}
+        className="field-input mt-1 resize-y"
       />
-      {error ? <p className="mt-1 text-xs text-red-800">{error}</p> : null}
+      {error ? <p className="mt-1.5 text-xs text-rx">{error}</p> : null}
     </label>
   );
 }
@@ -150,15 +160,12 @@ export function SelectField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm text-ink">
-        {label}
-        {required ? <span className="text-teal"> *</span> : null}
-      </span>
+      <FieldLabel label={label} required={required} />
       <select
         name={name}
         required={required}
         defaultValue={defaultValue ?? ""}
-        className="w-full rounded-xl border border-ink/10 bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-teal/40"
+        className="field-input mt-1"
       >
         {placeholder ? (
           <option value="" disabled>
@@ -187,22 +194,89 @@ export function SectionHeading({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {eyebrow ? (
-          <p className="mb-1.5 text-[10px] uppercase tracking-[0.22em] text-gold">
-            {eyebrow}
-          </p>
-        ) : null}
-        <h2 className="font-serif text-[1.65rem] leading-tight text-emerald sm:text-[1.9rem] lg:text-[2.1rem]">
-          {title}
-        </h2>
+        {eyebrow ? <p className="eyebrow mb-3 text-brass-ink">{eyebrow}</p> : null}
+        <h2 className="display-sm text-forest">{title}</h2>
         {description ? (
-          <p className="mt-1.5 max-w-xl text-[13px] leading-6 text-mute">{description}</p>
+          <p className="mt-2 max-w-xl text-[0.8125rem] leading-6 text-mute">{description}</p>
         ) : null}
       </div>
       {action}
     </div>
+  );
+}
+
+/** Editorial page opening used by every storefront page except the home page. */
+export function PageHeader({
+  eyebrow,
+  title,
+  lead,
+  children,
+  compact = false,
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  lead?: ReactNode;
+  children?: ReactNode;
+  compact?: boolean;
+}) {
+  return (
+    <header
+      className={
+        compact
+          ? "border-b border-ink/12 pb-5 pt-6 sm:pb-8 sm:pt-10"
+          : "border-b border-ink/12 pb-8 pt-10 sm:pb-12 sm:pt-16"
+      }
+    >
+      <p className="eyebrow text-brass-ink" data-reveal="up">
+        {eyebrow}
+      </p>
+      <h1
+        className={cn(
+          "mt-5 text-balance text-forest",
+          compact ? "display-md max-w-[22ch]" : "display-lg max-w-[16ch]",
+        )}
+        data-reveal="lines"
+      >
+        <span className="line">
+          <span>{title}</span>
+        </span>
+      </h1>
+      {lead ? (
+        <p
+          className={cn("lead max-w-2xl text-mute", compact ? "mt-4 sm:mt-6" : "mt-6")}
+          data-reveal="up"
+          style={{ "--i": 2 } as React.CSSProperties}
+        >
+          {lead}
+        </p>
+      ) : null}
+      {children}
+    </header>
+  );
+}
+
+/**
+ * A phone number or email from pharmacy settings. It becomes a link only when
+ * it would really work: placeholders and `.demo` addresses stay plain text.
+ */
+export function ContactValue({ value }: { value: string }) {
+  const text = value.trim();
+  const email = /^[^\s@]+@[^\s@]+\.([a-z]{2,})$/i.exec(text);
+  const digits = text.replace(/[^\d+]/g, "");
+  const href =
+    email && !["demo", "example", "test", "invalid"].includes(email[1].toLowerCase())
+      ? `mailto:${text}`
+      : /^[+\d][\d\s()-]+$/.test(text) && digits.replace("+", "").length >= 8
+        ? `tel:${digits}`
+        : null;
+  return href ? (
+    <a href={href} className="underline decoration-1 underline-offset-4 hover:text-brass">
+      {value}
+    </a>
+  ) : (
+    <>{value}</>
   );
 }
 
@@ -215,11 +289,12 @@ export function Notice({
 }) {
   return (
     <div
+      role={tone === "rx" ? "alert" : undefined}
       className={cn(
-        "rounded-2xl border px-4 py-3 text-sm leading-6",
-        tone === "ivory" && "border-ink/10 bg-ivory text-mute",
-        tone === "gold" && "border-gold/30 bg-gold/10 text-forest",
-        tone === "rx" && "border-[#7a1f1f]/20 bg-[#7a1f1f]/5 text-[#5c1717]",
+        "border-l-2 py-3 pl-4 pr-4 text-[0.8125rem] leading-6",
+        tone === "ivory" && "border-ink/25 bg-ivory-2/70 text-mute",
+        tone === "gold" && "border-brass bg-brass/12 text-ink",
+        tone === "rx" && "border-rx bg-rx/6 text-rx",
       )}
     >
       {children}

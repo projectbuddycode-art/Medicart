@@ -1,30 +1,28 @@
-import {
-  AnnouncementBar,
-  CategoryNav,
-  StorefrontFooter,
-  StorefrontHeader,
-} from "@/components/storefront/chrome";
 import { Suspense } from "react";
-
-function BarFallback() {
-  return <div className="h-9 bg-forest" />;
-}
+import { RevealObserver } from "@/components/experience/reveal-observer";
+import { StorefrontFooter, StorefrontHeader } from "@/components/storefront/chrome";
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Suspense fallback={<BarFallback />}>
-        <AnnouncementBar />
-      </Suspense>
-      <Suspense fallback={<div className="h-14 bg-white lg:h-16" />}>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ivory focus:px-4 focus:py-3 focus:text-sm focus:text-ink"
+      >
+        Skip to content
+      </a>
+      <Suspense fallback={null}>
         <StorefrontHeader />
       </Suspense>
-      <Suspense fallback={null}>
-        <CategoryNav />
-      </Suspense>
-      <main className="flex-1">{children}</main>
+      <div className="header-spacer" aria-hidden />
+      <main id="main" className="flex-1">
+        {children}
+      </main>
       <Suspense fallback={null}>
         <StorefrontFooter />
+      </Suspense>
+      <Suspense fallback={null}>
+        <RevealObserver />
       </Suspense>
     </>
   );
