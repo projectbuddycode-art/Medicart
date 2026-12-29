@@ -21,10 +21,12 @@ const TTL_SECONDS = 60 * 60 * 8;
 
 function password() {
   const value = process.env.SESSION_PASSWORD;
-  if (!value || value.length < 32) {
-    throw new Error("SESSION_PASSWORD must be at least 32 characters.");
+  if (value && value.length >= 32) return value;
+  if (process.env.NODE_ENV !== "production") {
+    return "medicart-dev-session-password-not-for-prod";
   }
-  return value;
+  console.warn("SESSION_PASSWORD is unset or shorter than 32 characters; using a demonstration fallback. Set a unique secret before any live use.");
+  return "medicart-demo-session-password-change-me";
 }
 
 export async function getSession(): Promise<SessionData> {

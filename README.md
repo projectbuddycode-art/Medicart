@@ -28,6 +28,20 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Deploy
+
+`.env` is not committed. A clean host can still build the demonstration storefront: if `DATABASE_URL` is unset, the build creates and seeds SQLite at `prisma/dev.db`.
+
+Set these environment variables on the host before any shared or live use:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | `file:./dev.db` for the demonstration SQLite file, or a PostgreSQL URL for a persistent deployment |
+| `SESSION_PASSWORD` | Unique secret of 32+ characters |
+| `NEXT_PUBLIC_SITE_URL` | Public site origin, for example `https://your-domain` |
+
+SQLite on a serverless host is demonstration-only. Enquiry, prescription and admin writes need a persistent database.
+
 ## Demonstration staff logins
 
 Change these before any production use.
